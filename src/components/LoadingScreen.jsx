@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { playSound } from '../utils/sound';
 
 export default function LoadingScreen({ onComplete }) {
   const [progress, setProgress] = useState(0);
@@ -7,23 +6,23 @@ export default function LoadingScreen({ onComplete }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
-    // Progress interval
+    // Guaranteed progress completion
     const interval = setInterval(() => {
       setProgress((prev) => {
         if (prev >= 100) {
           clearInterval(interval);
+          setFadeOut(true);
           setTimeout(() => {
-            setFadeOut(true);
-            setTimeout(onComplete, 800);
-          }, 400);
+            if (onComplete) onComplete();
+          }, 600);
           return 100;
         }
-        return prev + 2;
+        return prev + 5;
       });
     }, 30);
 
     return () => clearInterval(interval);
-  }, [onComplete]);
+  }, []);
 
   // Particle canvas effect
   useEffect(() => {
@@ -91,7 +90,11 @@ export default function LoadingScreen({ onComplete }) {
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#090909] transition-opacity duration-1000 ${
+      onClick={() => {
+        setFadeOut(true);
+        if (onComplete) onComplete();
+      }}
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#090909] transition-opacity duration-700 cursor-pointer ${
         fadeOut ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
@@ -114,7 +117,7 @@ export default function LoadingScreen({ onComplete }) {
         {/* Progress Bar Container */}
         <div className="w-64 h-[2px] bg-white/10 rounded-full overflow-hidden relative mb-4">
           <div
-            className="h-full bg-gradient-to-r from-[#AA771C] via-[#D4AF37] to-[#F7E7CE] transition-all duration-200"
+            className="h-full bg-gradient-to-r from-[#AA771C] via-[#D4AF37] to-[#F7E7CE] transition-all duration-150"
             style={{ width: `${progress}%` }}
           />
         </div>

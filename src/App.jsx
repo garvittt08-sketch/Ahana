@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { DEFAULT_CONFIG } from './data/config';
 import LoadingScreen from './components/LoadingScreen';
 import CursorGlow from './components/CursorGlow';
@@ -22,8 +22,12 @@ import { playSound } from './utils/sound';
 export default function App() {
   const [loading, setLoading] = useState(true);
   const [config, setConfig] = useState(() => {
-    const saved = localStorage.getItem('ahana_18th_config');
-    return saved ? JSON.parse(saved) : DEFAULT_CONFIG;
+    try {
+      const saved = localStorage.getItem('ahana_18th_config');
+      return saved ? JSON.parse(saved) : DEFAULT_CONFIG;
+    } catch (e) {
+      return DEFAULT_CONFIG;
+    }
   });
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [activeLightboxItem, setActiveLightboxItem] = useState(null);
@@ -45,14 +49,22 @@ export default function App() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  const handleLoadingComplete = useCallback(() => {
+    setLoading(false);
+  }, []);
+
   const handleUpdateConfig = (newConfig) => {
     setConfig(newConfig);
-    localStorage.setItem('ahana_18th_config', JSON.stringify(newConfig));
+    try {
+      localStorage.setItem('ahana_18th_config', JSON.stringify(newConfig));
+    } catch (e) {}
   };
 
   const handleResetConfig = () => {
     setConfig(DEFAULT_CONFIG);
-    localStorage.removeItem('ahana_18th_config');
+    try {
+      localStorage.removeItem('ahana_18th_config');
+    } catch (e) {}
   };
 
   const handleStartJourney = () => {
@@ -84,7 +96,7 @@ export default function App() {
       </div>
 
       {/* Loading Screen */}
-      {loading && <LoadingScreen onComplete={() => setLoading(false)} />}
+      {loading && <LoadingScreen onComplete={handleLoadingComplete} />}
 
       {/* Custom Glow Cursor */}
       <CursorGlow />
